@@ -6,8 +6,8 @@ def manhattan_dist(x: int, y: int, table: list[list[int]], solution: dict[int, t
     x_solved, y_solved = solution[table[y][x]]
     return abs(x - x_solved) + abs(y - y_solved)
 
-def table_str(table: list[list[int]]) -> str:
-    return "".join([str(x) for x in sum(table, [])])
+def table_tuple(table: list[list[int]]) -> tuple:
+    return tuple([x for row in table for x in row])
 
 def solve(
     table: list[list[int]],
@@ -18,7 +18,7 @@ def solve(
     bound: float,
     blank_x: int,
     blank_y: int,
-    visited: set[str]
+    visited: set[tuple]
 ) -> float:
     f = g + h
 
@@ -31,7 +31,9 @@ def solve(
 
     min = float("inf")
     directions = [(-1, 0, "right"), (1, 0, "left"), (0, -1, "down"), (0, 1, "up")]
-    visited.add(table_str(table))
+
+    tupled = table_tuple(table)
+    visited.add(tupled)
 
     for dx, dy, dir in directions:
         new_blank_x, new_blank_y = blank_x + dx, blank_y + dy
@@ -42,7 +44,7 @@ def solve(
         old_mh = manhattan_dist(new_blank_x, new_blank_y, table, solution)
         table[blank_y][blank_x], table[new_blank_y][new_blank_x] = table[new_blank_y][new_blank_x], table[blank_y][blank_x]
 
-        if table_str(table) in visited:
+        if table_tuple(table) in visited:
             table[blank_y][blank_x], table[new_blank_y][new_blank_x] = table[new_blank_y][new_blank_x], table[blank_y][blank_x]
             continue
 
@@ -61,6 +63,7 @@ def solve(
 
         table[blank_y][blank_x], table[new_blank_y][new_blank_x] = table[new_blank_y][new_blank_x], table[blank_y][blank_x]
 
+    visited.remove(tupled)
     return min
 
 
